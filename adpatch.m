@@ -84,11 +84,12 @@ __attribute__((constructor)) static void initPatch(void) {
 
     SEL sels[] = { @selector(defaultSessionConfiguration), @selector(ephemeralSessionConfiguration) };
     for (int i = 0; i < 2; i++) {
-        Method m = class_getClassMethod(cls, sels[i]);
+        SEL sel = sels[i];
+        Method m = class_getClassMethod(cls, sel);
         if (!m) continue;
         IMP orig = method_getImplementation(m);
         IMP repl = imp_implementationWithBlock(^id(id self) {
-            NSURLSessionConfiguration *cfg = ((id (*)(id, SEL))orig)(self, sels[i]);
+            NSURLSessionConfiguration *cfg = ((id (*)(id, SEL))orig)(self, sel);
             injectProtocol(cfg);
             return cfg;
         });
